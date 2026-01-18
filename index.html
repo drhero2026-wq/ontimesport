@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إذاعة اون تايم سبورت من القاهرة</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #c0392b; /* أحمر رياضي هادئ */
+            --bg-color: #1e1e1e;
+            --card-bg: rgba(30, 30, 30, 0.85);
+            --text-color: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            background: url('https://images.unsplash.com/photo-1518609878373-06d740f60d8b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            overflow: hidden;
+        }
+
+        /* طبقة تعتيم على الخلفية لراحة العين */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7); /* خلفية داكنة لتقليل التوهج */
+            backdrop-filter: blur(5px);
+            z-index: 1;
+        }
+
+        /* حاوية المشغل */
+        .player-card {
+            position: relative;
+            z-index: 2;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .player-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* الشعار */
+        .logo-circle {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(192, 57, 43, 0.4);
+            border: 4px solid var(--primary-color);
+            overflow: hidden;
+        }
+
+        .logo-circle img {
+            width: 80%;
+            height: auto;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        p.subtitle {
+            font-size: 14px;
+            color: #bdc3c7;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        /* أزرار التحكم */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .btn-control {
+            background: none;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .btn-play {
+            width: 70px;
+            height: 70px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 5px 15px rgba(192, 57, 43, 0.4);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .btn-play:hover {
+            background: #e74c3c;
+            transform: scale(1.1);
+        }
+
+        .btn-play:active {
+            transform: scale(0.95);
+        }
+
+        /* مؤشر الصوت (Visualizer وهمي للحركة) */
+        .visualizer {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 30px;
+            gap: 3px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .bar {
+            width: 4px;
+            background-color: var(--primary-color);
+            animation: bounce 1s infinite;
+            border-radius: 2px;
+        }
+        
+        /* إيقاف الانيميشن عند التوقف */
+        .visualizer.paused .bar {
+            animation: none;
+            height: 2px !important;
+        }
+
+        @keyframes bounce {
+            0%, 100% { height: 5px; }
+            50% { height: 25px; }
+        }
+
+        /* تأخير حركة الأعمدة لتبدو عشوائية */
+        .bar:nth-child(1) { animation-duration: 0.8s; }
+        .bar:nth-child(2) { animation-duration: 1.1s; }
+        .bar:nth-child(3) { animation-duration: 0.9s; }
+        .bar:nth-child(4) { animation-duration: 1.2s; }
+        .bar:nth-child(5) { animation-duration: 0.7s; }
+
+        /* الفوتر */
+        .footer {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 10px;
+        }
+
+        /* حالة البث */
+        .status {
+            font-size: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #e74c3c; /* أحمر عند التوقف */
+            border-radius: 50%;
+        }
+        .status.live .status-dot {
+            background-color: #2ecc71; /* أخضر عند العمل */
+            box-shadow: 0 0 10px #2ecc71;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+
+    <div class="player-card">
+        <div class="logo-circle">
+            <i class="fas fa-microphone-alt" style="color: #333; font-size: 40px;"></i>
+        </div>
+
+        <h1>إذاعة اون تايم سبورت</h1>
+        <p class="subtitle">من القاهرة | 93.7 FM</p>
+
+        <div class="visualizer paused" id="visualizer">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div>
+        </div>
+
+        <div class="status" id="statusText">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusLabel">متوقف</span>
+        </div>
+
+        <div class="controls">
+            <audio id="radioPlayer" preload="none">
+                <source src="https://stream.zeno.fm/nzpvqg4w00duv" type="audio/mpeg">
+                المتصفح لا يدعم التشغيل.
+            </audio>
+
+            <button class="btn-control" onclick="adjustVolume(-0.1)"><i class="fas fa-volume-down"></i></button>
+            
+            <button class="btn-play" id="playBtn" onclick="togglePlay()">
+                <i class="fas fa-play" style="margin-left: 5px;"></i>
+            </button>
+            
+            <button class="btn-control" onclick="adjustVolume(0.1)"><i class="fas fa-volume-up"></i></button>
+        </div>
+
+        <div class="footer">
+            <p>جميع الحقوق محفوظة &copy; 2024</p>
+        </div>
+    </div>
+
+    <script>
+        const player = document.getElementById('radioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const icon = playBtn.querySelector('i');
+        const visualizer = document.getElementById('visualizer');
+        const statusLabel = document.getElementById('statusLabel');
+        const statusDot = document.getElementById('statusDot');
+        const statusContainer = document.getElementById('statusText');
+
+        function togglePlay() {
+            if (player.paused) {
+                player.play();
+                icon.classList.remove('fa-play');
+                icon.classList.add('fa-pause');
+                icon.style.marginLeft = "0"; // تعديل المحاذاة للأيقونة
+                visualizer.classList.remove('paused');
+                statusLabel.innerText = "بث مباشر الآن";
+                statusContainer.classList.add('live');
+            } else {
+                player.pause();
+                icon.classList.remove('fa-pause');
+                icon.classList.add('fa-play');
+                icon.style.marginLeft = "5px";
+                visualizer.classList.add('paused');
+                statusLabel.innerText = "متوقف";
+                statusContainer.classList.remove('live');
+            }
+        }
+
+        function adjustVolume(change) {
+            let newVol = player.volume + change;
+            if (newVol > 1) newVol = 1;
+            if (newVol < 0) newVol = 0;
+            player.volume = newVol;
+        }
+
+        // التعامل مع أخطاء البث
+        player.onerror = function() {
+            statusLabel.innerText = "عذراً، البث غير متاح حالياً";
+            statusDot.style.backgroundColor = "orange";
+        };
+    </script>
+</body>
+</html>
